@@ -24,13 +24,22 @@ create table inscriptions (
   nom text, email text, message text,
   cree_le timestamptz default now()
 );
+create table evenements (
+  id bigint generated always as identity primary key,
+  titre text not null,
+  type text,
+  date_evt date,
+  description text
+);
 
 alter table student_codes enable row level security;
 alter table ressources    enable row level security;
 alter table annonces      enable row level security;
 alter table inscriptions  enable row level security;
+alter table evenements enable row level security;
 
 create policy "annonces visibles par tous" on annonces for select using (true);
+create policy "evenements visibles par tous" on evenements for select using (true);
 create policy "tout le monde peut écrire" on inscriptions for insert with check (true);
 
 create function verifier_code(p_code text) returns text

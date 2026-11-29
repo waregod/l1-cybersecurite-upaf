@@ -159,10 +159,7 @@ const P = {
     $("#f").onsubmit = async (e) => {
       e.preventDefault();
       const f = e.target,
-        body = JSON.stringify({
-          titre: f.titre.value,
-          texte: f.texte.value,
-        });
+        body = JSON.stringify({ titre: f.titre.value, texte: f.texte.value });
       try {
         await (ed
           ? api("annonces?id=eq." + ed.id, { method: "PATCH", body })
@@ -272,6 +269,60 @@ const P = {
       a.click();
     };
     wire(b, "student_codes", "code");
+  },
+  async evenements(b) {
+    const rows = await api(
+      "evenements?select=*&order=date_evt.desc.nullsfirst",
+    );
+    const ed = edit.evenements
+      ? rows.find((r) => r.id == edit.evenements)
+      : null;
+    const types = ["Hackathon", "CTF", "Conférence", "Atelier", "Autre"];
+    const opts = types
+      .map(
+        (t) =>
+          `<option${(ed?.type || "Hackathon") === t ? " selected" : ""}>${t}</option>`,
+      )
+      .join("");
+    b.innerHTML =
+      `<div class="card"><form id="f"><input name="titre" placeholder="Titre de l’événement" required value="${esc(ed?.titre)}"><label class="l" for="ty">Type</label><select id="ty" name="type">${opts}</select><label class="l" for="dt">Date (laisse vide si elle n’est pas fixée)</label><input id="dt" name="date" type="date" value="${esc(ed?.date_evt)}"><textarea name="description" rows="3" placeholder="Description (lieu, programme, conditions…)">${esc(ed?.description)}</textarea><div class="btns"><button class="btn">${ed ? "Enregistrer" : "Ajouter l’événement"}</button>${ed ? '<button type="button" class="btn ghost" id="x">Annuler</button>' : ""}</div><div class="msg" id="m"></div></form></div>` +
+      list(
+        rows,
+        (r) => [
+          r.titre,
+          (r.type || "Événement") +
+            " · " +
+            (r.date_evt
+              ? new Date(r.date_evt + "T00:00:00").toLocaleDateString("fr-FR", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })
+              : "date à venir"),
+        ],
+        "id",
+        true,
+      );
+    $("#f").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const body = JSON.stringify({
+        titre: f.titre.value,
+        type: f.type.value,
+        date_evt: f.date.value || null,
+        description: f.description.value,
+      });
+      try {
+        await (ed
+          ? api("evenements?id=eq." + ed.id, { method: "PATCH", body })
+          : api("evenements", { method: "POST", body }));
+        edit.evenements = null;
+        show("evenements");
+      } catch (err) {
+        say($("#m"), "Enregistrement impossible.", "e");
+      }
+    };
+    wire(b, "evenements", "id");
   },
   async messages(b) {
     const rows = await api("inscriptions?select=*&order=cree_le.desc");

@@ -14,6 +14,7 @@ grant execute on function is_admin() to anon, authenticated;
 create policy "admin gère annonces"     on annonces      for all to authenticated using (is_admin()) with check (is_admin());
 create policy "admin gère ressources"   on ressources    for all to authenticated using (is_admin()) with check (is_admin());
 create policy "admin gère codes"        on student_codes for all to authenticated using (is_admin()) with check (is_admin());
+create policy "admin gère événements"   on evenements     for all to authenticated using (is_admin()) with check (is_admin());
 create policy "admin lit inscriptions"  on inscriptions  for select to authenticated using (is_admin());
 create policy "admin supprime messages" on inscriptions  for delete to authenticated using (is_admin());
 
