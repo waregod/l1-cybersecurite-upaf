@@ -170,6 +170,8 @@ $("#go").onclick = async () => {
       m.textContent = "Code invalide. Vérifie ton code et réessaie.";
       return;
     }
+    sessionStorage.setItem("studentVerified", "1");
+    revealCommunautes();
     m.className = "msg g";
     m.textContent = "Bienvenue " + nom + ".";
     const rows = await api("rpc/lister_ressources", {
@@ -192,6 +194,50 @@ $("#go").onclick = async () => {
 $("#code").addEventListener("keydown", (e) => {
   if (e.key === "Enter") $("#go").click();
 });
+
+function revealCommunautes() {
+  $("#communautes-lock").hidden = true;
+  $("#communautes-grid").hidden = false;
+}
+
+async function verifierCommunautes() {
+  const code = $("#communautes-code").value.trim();
+  const m = $("#communautes-msg");
+  m.className = "msg";
+  if (!code) {
+    m.className = "msg e";
+    m.textContent = "Entre ton code d’accès étudiant.";
+    return;
+  }
+  if (!ready) {
+    m.className = "msg e";
+    m.textContent = "La base de données n’est pas encore connectée.";
+    return;
+  }
+  m.textContent = "Vérification…";
+  try {
+    const nom = await api("rpc/verifier_code", {
+      method: "POST",
+      body: JSON.stringify({ p_code: code }),
+    });
+    if (!nom) {
+      m.className = "msg e";
+      m.textContent = "Code invalide. Vérifie ton code et réessaie.";
+      return;
+    }
+    sessionStorage.setItem("studentVerified", "1");
+    revealCommunautes();
+  } catch (e) {
+    m.className = "msg e";
+    m.textContent = "Connexion impossible. Réessaie dans un instant.";
+  }
+}
+
+$("#communautes-go").addEventListener("click", verifierCommunautes);
+$("#communautes-code").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") verifierCommunautes();
+});
+if (sessionStorage.getItem("studentVerified") === "1") revealCommunautes();
 
 const standalone =
   matchMedia("(display-mode: standalone)").matches || navigator.standalone;

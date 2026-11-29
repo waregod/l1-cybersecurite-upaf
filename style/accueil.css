@@ -302,6 +302,16 @@ form.ct {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
 }
+.communautes-lock {
+  max-width: 460px;
+  margin-bottom: 18px;
+}
+.communautes-lock label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mute);
+  font-size: 14px;
+}
 .communautes-card {
   display: flex;
   flex-direction: column;

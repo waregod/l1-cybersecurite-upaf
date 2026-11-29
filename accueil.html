@@ -136,7 +136,20 @@
             Rejoins nos groupes pour échanger avec les étudiants, partager les
             ressources et rester informé.
           </p>
-          <div class="communautes-grid">
+          <div class="communautes-lock" id="communautes-lock">
+            <label for="communautes-code">Code d’accès étudiant</label>
+            <input
+              id="communautes-code"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Ex. K7QX-92MD"
+            />
+            <button class="btn" id="communautes-go" type="button">
+              Déverrouiller les communautés
+            </button>
+            <div class="msg" id="communautes-msg" role="status"></div>
+          </div>
+          <div class="communautes-grid" id="communautes-grid" hidden>
             <article class="communautes-card">
               <span class="communautes-tag">Messagerie</span>
               <h3>WhatsApp</h3>
