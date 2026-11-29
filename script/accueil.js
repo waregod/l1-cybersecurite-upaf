@@ -143,56 +143,6 @@ renderEv(EVENTS);
   }
 })();
 
-$("#go").onclick = async () => {
-  const code = $("#code").value.trim();
-  const m = $("#gmsg"),
-    out = $("#res");
-  m.className = "msg";
-  out.innerHTML = "";
-  if (!code) {
-    m.className = "msg e";
-    m.textContent = "Entre ton code d’accès.";
-    return;
-  }
-  if (!ready) {
-    m.className = "msg e";
-    m.textContent = "La base de données n’est pas encore connectée.";
-    return;
-  }
-  m.textContent = "Vérification…";
-  try {
-    const nom = await api("rpc/verifier_code", {
-      method: "POST",
-      body: JSON.stringify({ p_code: code }),
-    });
-    if (!nom) {
-      m.className = "msg e";
-      m.textContent = "Code invalide. Vérifie ton code et réessaie.";
-      return;
-    }
-    m.className = "msg g";
-    m.textContent = "Bienvenue " + nom + ".";
-    const rows = await api("rpc/lister_ressources", {
-      method: "POST",
-      body: JSON.stringify({ p_code: code }),
-    });
-    out.innerHTML = rows.length
-      ? rows
-          .map(
-            (r) =>
-              `<div class="res"><div>${esc(r.titre)}<br><span>${esc(r.matiere)}</span></div><a class="btn ghost" href="${esc(r.lien)}" target="_blank" rel="noopener">Ouvrir</a></div>`,
-          )
-          .join("")
-      : `<p class="sub">Aucune ressource pour le moment.</p>`;
-  } catch (e) {
-    m.className = "msg e";
-    m.textContent = "Connexion impossible. Réessaie dans un instant.";
-  }
-};
-$("#code").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") $("#go").click();
-});
-
 const standalone =
   matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 let dp = null;

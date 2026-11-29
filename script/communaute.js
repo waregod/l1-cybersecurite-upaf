@@ -1,50 +1,37 @@
-const CONFIG = {
-  SUPABASE_URL: "https://fpzbkwvuktvtqxyuqtbt.supabase.co",
-  SUPABASE_KEY: "sb_publishable_39GIoxLEBIr3Xexv998Zg_IX8UWgsE",
-};
 const $ = (selector) => document.querySelector(selector);
 const form = $("#community-form");
 const message = $("#community-message");
 const output = $("#community-links");
+const lockButton = $("#community-lock");
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+async function showCommunities(code) {
   output.replaceChildren();
   message.className = "msg";
-  const code = form.elements.code.value.trim();
   if (!code) {
     message.className = "msg e";
     message.textContent = "Entre ton code d’accès étudiant.";
     return;
   }
 
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
   message.textContent = "Vérification…";
   try {
-    const response = await fetch(
-      CONFIG.SUPABASE_URL + "/rest/v1/rpc/lister_communautes",
-      {
-        method: "POST",
-        headers: {
-          apikey: CONFIG.SUPABASE_KEY,
-          Authorization: "Bearer " + CONFIG.SUPABASE_KEY,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ p_code: code }),
-      },
-    );
-    if (!response.ok) throw new Error("verification");
-    const links = await response.json();
-    if (!Array.isArray(links)) throw new Error("response");
-    if (!links.length) {
+    const name = await window.studentAccess.verify(code);
+    if (!name) {
       message.className = "msg e";
-      message.textContent =
-        "Code invalide ou aucun groupe disponible. Vérifie ton code et réessaie.";
+      message.textContent = "Code invalide. Vérifie ton code et réessaie.";
       return;
     }
 
+    const links = await window.studentAccess.rpc("lister_communautes", {
+      p_code: code,
+    });
+    if (!Array.isArray(links)) throw new Error("response");
+
     links.forEach((link) => {
       const url = new URL(link.lien);
-      if (url.protocol !== "https:") return;
+      if (url.protocol !== "https:") throw new Error("invalid link");
       const card = document.createElement("article");
       card.className = "community-card";
       const title = document.createElement("h2");
@@ -64,14 +51,40 @@ form.addEventListener("submit", async (event) => {
       card.append(anchor);
       output.append(card);
     });
-    if (!output.childElementCount) throw new Error("links");
-    message.className = "msg g";
-    message.textContent = "Code accepté. Voici les groupes disponibles.";
     form.hidden = true;
+    lockButton.hidden = false;
+    message.className = "msg g";
+    message.textContent = links.length
+      ? "Bienvenue, " + name + ". Voici les groupes disponibles."
+      : "Bienvenue, " + name + ". Aucun groupe n’est encore publié.";
   } catch (error) {
     output.replaceChildren();
     message.className = "msg e";
     message.textContent =
-      "Vérification impossible. La base de données est peut-être en cours de configuration.";
+      "Chargement impossible. Vérifie ta connexion et réessaie.";
+  } finally {
+    submitButton.disabled = false;
   }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  showCommunities(form.elements.code.value.trim());
 });
+
+lockButton.addEventListener("click", () => {
+  window.studentAccess.clear();
+  output.replaceChildren();
+  form.reset();
+  form.hidden = false;
+  lockButton.hidden = true;
+  message.className = "msg";
+  message.textContent = "Accès verrouillé. Entre ton code pour continuer.";
+  form.elements.code.focus();
+});
+
+const savedCode = window.studentAccess.getCode();
+if (savedCode) {
+  form.elements.code.value = savedCode;
+  showCommunities(savedCode);
+}

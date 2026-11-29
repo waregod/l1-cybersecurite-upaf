@@ -303,9 +303,18 @@ form.ct {
   max-width: 460px;
   margin-bottom: 24px;
 }
+.community-gate[hidden] {
+  display: none;
+}
 .community-gate label {
   color: var(--mute);
   font-size: 14px;
+}
+.community-lock {
+  margin-bottom: 12px;
+}
+.community-lock[hidden] {
+  display: none;
 }
 .community-grid {
   display: grid;
@@ -348,6 +357,24 @@ footer {
   }
   header nav,
   header .btn {
+    display: none;
+  }
+  header nav {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+  header nav::-webkit-scrollbar {
+    display: none;
+  }
+  header nav a {
+    flex: 0 0 auto;
+  }
+  body.home header nav {
     display: none;
   }
   .bar {

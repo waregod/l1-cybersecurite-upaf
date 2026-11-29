@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0709" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <title>Espace étudiants · L1 Cybersécurité</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link href="style/accueil.css" rel="stylesheet" />
+    <link href="style/espace-etudiant.css" rel="stylesheet" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="accueil.html">
+          <span id="logo">L1 Cybersécurité</span>
+          <span class="ub">UPAF</span>
+        </a>
+        <nav aria-label="Navigation">
+          <a href="accueil.html">Accueil</a>
+          <a href="emploi-du-temps.html">Emploi du temps</a>
+          <a href="communaute.html">Communautés</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="wrap">
+          <h1>Espace étudiants</h1>
+          <p class="sub">
+            Les cours et ressources sont réservés aux étudiants disposant d’un
+            code d’accès.
+          </p>
+          <form class="student-gate" id="student-form">
+            <label for="student-code">Code d’accès étudiant</label>
+            <input
+              id="student-code"
+              name="code"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Ex. K7QX-92MD"
+              required
+            />
+            <button class="btn" type="submit">Accéder aux ressources</button>
+          </form>
+          <div class="msg student-status" id="student-message" role="status"></div>
+          <div id="student-content" hidden>
+            <button
+              class="btn ghost student-lock"
+              id="student-lock"
+              type="button"
+            >
+              Verrouiller et se déconnecter
+            </button>
+            <h2 id="student-welcome"></h2>
+            <div id="student-resources"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a href="accueil.html">Retour à l’accueil</a>
+      </div>
+    </footer>
+    <script src="script/student-access.js" defer></script>
+    <script src="script/espace-etudiant.js" defer></script>
+  </body>
+</html>

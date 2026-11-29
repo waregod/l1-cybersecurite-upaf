@@ -24,6 +24,7 @@
         </a>
         <nav aria-label="Navigation">
           <a href="accueil.html">Accueil</a>
+          <a href="espace-etudiant.html">Espace étudiants</a>
           <a href="emploi-du-temps.html">Emploi du temps</a>
           <a href="admin.html">Administration</a>
         </nav>
@@ -34,8 +35,8 @@
         <div class="wrap">
           <h1>Communautés étudiantes</h1>
           <p class="sub">
-            Entre ton code d’accès étudiant pour afficher les groupes de la
-            promotion.
+            Réservé aux étudiants avec un code d’accès. Ton code sera réutilisé
+            pour l’Espace étudiants et l’emploi du temps pendant cette session.
           </p>
           <form class="community-gate" id="community-form">
             <label for="community-code">Code d’accès étudiant</label>
@@ -48,13 +49,17 @@
               required
             />
             <button class="btn" type="submit">Vérifier et continuer</button>
-            <div class="msg" id="community-message" role="status"></div>
           </form>
-          <div
-            class="community-grid"
-            id="community-links"
-            aria-live="polite"
-          ></div>
+          <button
+            class="btn ghost community-lock"
+            id="community-lock"
+            type="button"
+            hidden
+          >
+            Verrouiller et se déconnecter
+          </button>
+          <div class="msg" id="community-message" role="status"></div>
+          <div class="community-grid" id="community-links" aria-live="polite"></div>
         </div>
       </section>
     </main>
@@ -63,6 +68,7 @@
         <a href="accueil.html">Retour à l’accueil</a>
       </div>
     </footer>
+    <script src="script/student-access.js" defer></script>
     <script src="script/communaute.js" defer></script>
   </body>
 </html>

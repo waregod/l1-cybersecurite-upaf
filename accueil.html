@@ -21,7 +21,7 @@
     />
     <link href="style/accueil.css" rel="stylesheet" />
   </head>
-  <body>
+  <body class="home">
     <header>
       <div class="wrap bar">
         <a class="logo" href="#top"
@@ -46,7 +46,7 @@
           <a href="#formations">Formations</a><a href="#projets">Projets</a
           ><a href="#evenements">Événements</a
           ><a href="emploi-du-temps.html">Emploi du temps</a
-          ><a href="#espace">Espace étudiants</a
+          ><a href="espace-etudiant.html">Espace étudiants</a
           ><a href="communaute.html">Communautés</a>
         </nav>
       </div>
@@ -63,7 +63,9 @@
             </p>
             <div class="btns">
               <a class="btn" href="#formations">Voir les formations</a
-              ><a class="btn ghost" href="#espace">Espace étudiants</a>
+              ><a class="btn ghost" href="espace-etudiant.html"
+                >Espace étudiants</a
+              >
             </div>
           </div>
           <div class="term" aria-hidden="true">
@@ -107,26 +109,14 @@
         </div>
       </section>
 
-      <section id="espace">
+      <section>
         <div class="wrap">
           <h2>Espace étudiants</h2>
           <p class="sub">
-            Entre ton code personnel pour accéder aux cours et aux ressources.
+            Les cours et ressources sont réservés aux étudiants disposant d’un
+            code d’accès.
           </p>
-          <div class="gate">
-            <label for="code" style="font-size: 14px; color: var(--mute)"
-              >Code d’accès</label
-            >
-            <input
-              id="code"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="Ex. K7QX-92MD"
-            />
-            <button class="btn" id="go" type="button">Entrer</button>
-            <div class="msg" id="gmsg" role="status"></div>
-          </div>
-          <div id="res"></div>
+          <a class="btn" href="espace-etudiant.html">Accéder à l’espace étudiants</a>
         </div>
       </section>
 
@@ -168,7 +158,7 @@
           <path d="M16 3v4M8 3v4M3 10h18M8 14h2M14 14h2M8 17h2" /></svg
         ><span>Emploi</span></a
       >
-      <a href="#espace" data-s="espace"
+      <a href="espace-etudiant.html"
         ><svg viewBox="0 0 24 24">
           <rect x="5" y="11" width="14" height="10" rx="2" />
           <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg

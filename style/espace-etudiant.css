@@ -1,0 +1,22 @@
+.student-gate {
+  display: grid;
+  gap: 10px;
+  max-width: 460px;
+}
+.student-gate label {
+  color: var(--mute);
+  font-size: 14px;
+}
+.student-status {
+  max-width: 460px;
+}
+.student-lock {
+  margin-bottom: 16px;
+}
+#student-content[hidden],
+.student-gate[hidden] {
+  display: none;
+}
+#student-welcome {
+  margin-bottom: 18px;
+}

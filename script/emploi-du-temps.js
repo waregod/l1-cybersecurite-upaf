@@ -1,7 +1,3 @@
-const CONFIG = {
-  SUPABASE_URL: "https://fpzbkwvuktvtqxyuqtbt.supabase.co",
-  SUPABASE_KEY: "sb_publishable_39GIoxLEBIGr3Xexv998Zg_IX8UWgsE",
-};
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 const $ = (selector) => document.querySelector(selector);
 const form = $("#schedule-auth");
@@ -61,7 +57,7 @@ function makeSlot(time, entry) {
   return slot;
 }
 
-function renderSchedule(rows, weekStart) {
+function renderSchedule(rows, weekStart, name) {
   const entries = rows.filter((row) => row.jour !== null);
   $("#schedule-period").textContent = weekLabel(weekStart);
   grid.replaceChildren();
@@ -86,16 +82,14 @@ function renderSchedule(rows, weekStart) {
   form.hidden = true;
   message.className = "msg g";
   message.textContent = entries.length
-    ? "Code accepté. Voici le planning de la semaine."
-    : "Code accepté. Aucun cours n’est encore publié pour cette semaine.";
+    ? "Bienvenue, " + name + ". Voici le planning de la semaine."
+    : "Bienvenue, " + name + ". Aucun cours n’est encore publié cette semaine.";
 }
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+async function showSchedule(code) {
   grid.replaceChildren();
   content.hidden = true;
   message.className = "msg";
-  const code = form.elements.code.value.trim();
   if (!code) {
     message.className = "msg e";
     message.textContent = "Entre ton code d’accès étudiant.";
@@ -107,30 +101,23 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   message.textContent = "Vérification…";
   try {
-    const response = await fetch(
-      CONFIG.SUPABASE_URL + "/rest/v1/rpc/lister_emploi_du_temps",
-      {
-        method: "POST",
-        headers: {
-          apikey: CONFIG.SUPABASE_KEY,
-          Authorization: "Bearer " + CONFIG.SUPABASE_KEY,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          p_code: code,
-          p_semaine: weekStart,
-        }),
-      },
-    );
-    if (!response.ok) throw new Error("schedule");
-    const rows = await response.json();
+    const name = await window.studentAccess.verify(code);
+    if (!name) {
+      message.className = "msg e";
+      message.textContent = "Code invalide. Vérifie ton code et réessaie.";
+      return;
+    }
+    const rows = await window.studentAccess.rpc("lister_emploi_du_temps", {
+      p_code: code,
+      p_semaine: weekStart,
+    });
     if (!Array.isArray(rows)) throw new Error("response");
     if (!rows.length) {
       message.className = "msg e";
       message.textContent = "Code invalide. Vérifie ton code et réessaie.";
       return;
     }
-    renderSchedule(rows, weekStart);
+    renderSchedule(rows, weekStart, name);
   } catch (error) {
     message.className = "msg e";
     message.textContent =
@@ -138,9 +125,15 @@ form.addEventListener("submit", async (event) => {
   } finally {
     button.disabled = false;
   }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  showSchedule(form.elements.code.value.trim());
 });
 
 $("#schedule-lock").addEventListener("click", () => {
+  window.studentAccess.clear();
   content.hidden = true;
   grid.replaceChildren();
   form.reset();
@@ -149,3 +142,9 @@ $("#schedule-lock").addEventListener("click", () => {
   message.textContent = "Emploi du temps verrouillé. Entre ton code pour continuer.";
   $("#schedule-code").focus();
 });
+
+const savedCode = window.studentAccess.getCode();
+if (savedCode) {
+  form.elements.code.value = savedCode;
+  showSchedule(savedCode);
+}

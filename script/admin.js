@@ -91,16 +91,52 @@ $("#pw").addEventListener("keydown", (e) => {
 });
 $("#out").onclick = () => logout("");
 
-function list(rows, fn, key, canEdit) {
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.opacity = "0";
+  document.body.append(field);
+  field.select();
+  let copied;
+  try {
+    copied = document.execCommand("copy");
+  } finally {
+    field.remove();
+  }
+  if (!copied) throw new Error("Clipboard copy failed");
+}
+
+function list(rows, fn, key, canEdit, copyValue = false) {
   if (!rows.length) return `<p class="sub">Rien pour le moment.</p>`;
   return rows
     .map((r) => {
       const [a, b, cls] = fn(r);
-      return `<div class="row"><div class="t">${esc(a)}<span class="${cls || ""}">${esc(b)}</span></div><div class="act">${canEdit ? `<button class="btn ghost sm" data-e="${esc(r[key])}">Modifier</button>` : ""}<button class="btn ghost sm" data-d="${esc(r[key])}">Supprimer</button></div></div>`;
+      return `<div class="row"><div class="t">${esc(a)}<span class="${cls || ""}">${esc(b)}</span></div><div class="act">${copyValue ? `<button class="btn ghost sm" type="button" data-copy="${esc(b)}" aria-label="Copier le code de ${esc(a)}">Copier</button>` : ""}${canEdit ? `<button class="btn ghost sm" data-e="${esc(r[key])}">Modifier</button>` : ""}<button class="btn ghost sm" data-d="${esc(r[key])}">Supprimer</button></div></div>`;
     })
     .join("");
 }
 function wire(b, table, key) {
+  b.querySelectorAll("[data-copy]").forEach(
+    (x) =>
+      (x.onclick = async () => {
+        try {
+          await copyText(x.dataset.copy);
+          say($("#m"), "Code copié dans le presse-papiers.", "g");
+        } catch (e) {
+          say(
+            $("#m"),
+            "Copie impossible. Sélectionne le code affiché pour le copier.",
+            "e",
+          );
+        }
+      }),
+  );
   b.querySelectorAll("[data-e]").forEach(
     (x) =>
       (x.onclick = () => {
@@ -259,7 +295,7 @@ const P = {
     const rows = await api("student_codes?select=*&order=nom.asc");
     b.innerHTML =
       `<div class="card"><p class="sub" style="margin-top:0">${rows.length} code(s) actif(s). Colle les noms des étudiants, un par ligne : chacun reçoit un code unique.</p><form id="f"><textarea name="noms" rows="5" placeholder="Kouassi Aya&#10;Traoré Ibrahim"></textarea><div class="btns"><button class="btn">Générer les codes</button><button type="button" class="btn ghost" id="csv">Exporter en CSV</button></div><div class="msg" id="m"></div></form></div>` +
-      list(rows, (r) => [r.nom, r.code, "code"], "code", false);
+      list(rows, (r) => [r.nom, r.code, "code"], "code", false, true);
     $("#f").onsubmit = async (e) => {
       e.preventDefault();
       const m = $("#m");
