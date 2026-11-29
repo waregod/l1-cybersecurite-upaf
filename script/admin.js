@@ -461,7 +461,7 @@ const P = {
       )
       .join("");
     b.innerHTML =
-      `<div class="card"><form id="week-form"><label class="l" for="schedule-class">Classe</label><select id="schedule-class" name="classe"><option value="A"${selectedScheduleClass === "A" ? " selected" : ""}>Classe A</option><option value="B"${selectedScheduleClass === "B" ? " selected" : ""}>Classe B</option></select><label class="l" for="schedule-week">Semaine (choisis une date, elle sera ramenée au lundi)</label><input id="schedule-week" name="week" type="date" value="${esc(selectedScheduleWeek)}" required></form></div>` +
+      `<div class="card"><label class="l" for="schedule-class">Classe</label><select id="schedule-class" name="classe"><option value="A"${selectedScheduleClass === "A" ? " selected" : ""}>Classe A</option><option value="B"${selectedScheduleClass === "B" ? " selected" : ""}>Classe B</option></select><label class="l" for="schedule-week">Date de la semaine (du lundi au samedi)</label><input id="schedule-week" name="week" type="date" value="${esc(selectedScheduleWeek)}"><button class="btn" id="apply-schedule-week" type="button">Afficher cette semaine</button><div class="msg" id="week-msg" role="status"></div></div>` +
       `<div class="card"><form id="f"><label class="l" for="schedule-day">Jour</label><select id="schedule-day" name="jour">${dayOptions}</select><label class="l" for="schedule-period">Créneau</label><select id="schedule-period" name="periode">${periodOptions}</select><input name="matiere" placeholder="Cours ou activité" required value="${esc(ed?.matiere)}"><input name="salle" placeholder="Salle (facultatif)" value="${esc(ed?.salle)}"><textarea name="details" rows="2" placeholder="Précisions (facultatif)">${esc(ed?.details)}</textarea><div class="btns"><button class="btn">${ed ? "Enregistrer" : "Ajouter au planning"}</button>${ed ? '<button type="button" class="btn ghost" id="x">Annuler</button>' : ""}</div><div class="msg" id="m"></div></form></div>` +
       list(
         rows,
@@ -481,9 +481,12 @@ const P = {
       edit.emplois_du_temps = null;
       show("emplois_du_temps");
     };
-    $("#schedule-week").onchange = (event) => {
-      const week = mondayOf(event.target.value);
-      if (!week) return;
+    $("#apply-schedule-week").onclick = () => {
+      const week = mondayOf($("#schedule-week").value);
+      if (!week) {
+        say($("#week-msg"), "Choisis une date pour afficher la semaine.", "e");
+        return;
+      }
       selectedScheduleWeek = week;
       edit.emplois_du_temps = null;
       show("emplois_du_temps");

@@ -136,6 +136,9 @@ select {
   font: 16px var(--b);
   margin-bottom: 10px;
 }
+input[type="date"] {
+  color-scheme: dark;
+}
 input:focus,
 textarea:focus,
 select:focus {
