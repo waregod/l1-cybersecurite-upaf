@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0709" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <title>Emploi du temps · L1 Cybersécurité</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link href="style/accueil.css" rel="stylesheet" />
+    <link href="style/emploi-du-temps.css" rel="stylesheet" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="accueil.html">
+          <span id="logo">L1 Cybersécurité</span>
+          <span class="ub">UPAF</span>
+        </a>
+        <nav aria-label="Navigation">
+          <a href="accueil.html">Accueil</a>
+          <a href="communaute.html">Communautés</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="wrap">
+          <h1>Emploi du temps</h1>
+          <p class="sub">
+            Planning hebdomadaire du lundi au samedi. Réservé aux étudiants
+            disposant d’un code d’accès.
+          </p>
+          <form class="schedule-auth" id="schedule-auth">
+            <label for="schedule-code">Code d’accès étudiant</label>
+            <input
+              id="schedule-code"
+              name="code"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Ex. K7QX-92MD"
+              required
+            />
+            <button class="btn" type="submit">Afficher l’emploi du temps</button>
+          </form>
+          <div class="msg schedule-status" id="schedule-message" role="status"></div>
+          <div id="schedule-content" hidden>
+            <button
+              class="btn ghost schedule-lock"
+              id="schedule-lock"
+              type="button"
+            >
+              Verrouiller l’emploi du temps
+            </button>
+            <p class="schedule-period" id="schedule-period"></p>
+            <p class="schedule-hours">
+              Journée de 8 h à 17 h, en deux blocs de 4 h. Pause déjeuner de 12
+              h à 13 h, autour de 12 h 30.
+            </p>
+            <div class="schedule-grid" id="schedule-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a href="accueil.html">Retour à l’accueil</a>
+      </div>
+    </footer>
+    <script src="script/emploi-du-temps.js" defer></script>
+  </body>
+</html>

@@ -1,10 +1,13 @@
-const V = "cybersec-v3";
+const V = "cybersec-v5";
 const SHELL = [
   "./",
   "index.html",
   "accueil.html",
   "communaute.html",
   "script/communaute.js",
+  "emploi-du-temps.html",
+  "style/emploi-du-temps.css",
+  "script/emploi-du-temps.js",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png",

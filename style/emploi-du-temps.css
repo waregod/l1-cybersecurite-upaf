@@ -1,0 +1,80 @@
+.schedule-period {
+  margin-bottom: 16px;
+  color: var(--text);
+  font-family: var(--h);
+}
+.schedule-auth {
+  display: grid;
+  gap: 10px;
+  max-width: 460px;
+}
+.schedule-auth label {
+  color: var(--mute);
+  font-size: 14px;
+}
+.schedule-status {
+  max-width: 460px;
+}
+.schedule-lock {
+  margin-bottom: 16px;
+}
+.schedule-auth[hidden],
+#schedule-content[hidden] {
+  display: none;
+}
+.schedule-hours {
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--red);
+  background: var(--panel);
+  color: var(--mute);
+}
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.schedule-day {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.schedule-day h2 {
+  margin-bottom: 16px;
+  color: var(--red2);
+  font-size: 22px;
+}
+.schedule-slot + .schedule-slot {
+  margin-top: 12px;
+}
+.schedule-slot {
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+.schedule-time {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--green);
+  font-family: var(--h);
+  font-weight: 700;
+}
+.schedule-slot p {
+  color: var(--mute);
+}
+.schedule-room,
+.schedule-details {
+  margin-top: 5px;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .schedule-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .schedule-grid {
+    grid-template-columns: 1fr;
+  }
+}

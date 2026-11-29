@@ -16,6 +16,7 @@ create policy "admin gère ressources"   on ressources    for all to authenticat
 create policy "admin gère codes"        on student_codes for all to authenticated using (is_admin()) with check (is_admin());
 create policy "admin gère événements"   on evenements     for all to authenticated using (is_admin()) with check (is_admin());
 create policy "admin gère liens communautés" on liens_communautes for all to authenticated using (is_admin()) with check (is_admin());
+create policy "admin gère emploi du temps" on emplois_du_temps for all to authenticated using (is_admin()) with check (is_admin());
 create policy "admin lit inscriptions"  on inscriptions  for select to authenticated using (is_admin());
 create policy "admin supprime messages" on inscriptions  for delete to authenticated using (is_admin());
 
@@ -24,6 +25,8 @@ on conflict (id) do nothing;
 
 grant select, insert, update, delete on table liens_communautes to authenticated;
 grant usage, select on sequence liens_communautes_id_seq to authenticated;
+grant select, insert, update, delete on table emplois_du_temps to authenticated;
+grant usage, select on sequence emplois_du_temps_id_seq to authenticated;
 
 create policy "admin envoie des fichiers"   on storage.objects for insert to authenticated with check (bucket_id = 'cours' and is_admin());
 create policy "admin supprime des fichiers" on storage.objects for delete to authenticated using (bucket_id = 'cours' and is_admin());

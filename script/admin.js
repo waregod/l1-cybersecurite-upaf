@@ -143,6 +143,32 @@ const gen = () => {
   const s = [...a].map((n) => AL[n % 32]).join("");
   return s.slice(0, 4) + "-" + s.slice(4);
 };
+const dayNames = {
+  1: "Lundi",
+  2: "Mardi",
+  3: "Mercredi",
+  4: "Jeudi",
+  5: "Vendredi",
+  6: "Samedi",
+};
+const mondayOf = (value) => {
+  const date = new Date(value + "T00:00:00");
+  if (Number.isNaN(date.getTime())) return "";
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+};
+const now = new Date();
+let selectedScheduleWeek = mondayOf(
+  [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-"),
+);
 
 const P = {
   async annonces(b) {
@@ -315,6 +341,91 @@ const P = {
       }
     };
     wire(b, "liens_communautes", "id");
+  },
+  async emplois_du_temps(b) {
+    let rows = await api(
+      "emplois_du_temps?select=*&semaine_debut=eq." +
+        encodeURIComponent(selectedScheduleWeek) +
+        "&order=jour.asc",
+    );
+    rows = rows.sort(
+      (a, c) =>
+        a.jour - c.jour ||
+        (a.periode === "matin" ? -1 : 1) -
+          (c.periode === "matin" ? -1 : 1),
+    );
+    const ed = edit.emplois_du_temps
+      ? rows.find((r) => r.id == edit.emplois_du_temps)
+      : null;
+    const dayOptions = Object.entries(dayNames)
+      .map(
+        ([day, label]) =>
+          `<option value="${day}"${Number(ed?.jour) === Number(day) ? " selected" : ""}>${label}</option>`,
+      )
+      .join("");
+    const periods = [
+      ["matin", "Matin · 08 h–12 h"],
+      ["apres_midi", "Après-midi · 13 h–17 h"],
+    ];
+    const periodOptions = periods
+      .map(
+        ([value, label]) =>
+          `<option value="${value}"${(ed?.periode || "matin") === value ? " selected" : ""}>${label}</option>`,
+      )
+      .join("");
+    b.innerHTML =
+      `<div class="card"><form id="week-form"><label class="l" for="schedule-week">Semaine (choisis une date, elle sera ramenée au lundi)</label><input id="schedule-week" name="week" type="date" value="${esc(selectedScheduleWeek)}" required></form></div>` +
+      `<div class="card"><form id="f"><label class="l" for="schedule-day">Jour</label><select id="schedule-day" name="jour">${dayOptions}</select><label class="l" for="schedule-period">Créneau</label><select id="schedule-period" name="periode">${periodOptions}</select><input name="matiere" placeholder="Cours ou activité" required value="${esc(ed?.matiere)}"><input name="salle" placeholder="Salle (facultatif)" value="${esc(ed?.salle)}"><textarea name="details" rows="2" placeholder="Précisions (facultatif)">${esc(ed?.details)}</textarea><div class="btns"><button class="btn">${ed ? "Enregistrer" : "Ajouter au planning"}</button>${ed ? '<button type="button" class="btn ghost" id="x">Annuler</button>' : ""}</div><div class="msg" id="m"></div></form></div>` +
+      list(
+        rows,
+        (r) => [
+          dayNames[r.jour] +
+            " · " +
+            (r.periode === "matin" ? "08 h–12 h" : "13 h–17 h"),
+          r.matiere +
+            (r.salle ? " · " + r.salle : "") +
+            (r.details ? " · " + r.details : ""),
+        ],
+        "id",
+        true,
+      );
+    $("#schedule-week").onchange = (event) => {
+      const week = mondayOf(event.target.value);
+      if (!week) return;
+      selectedScheduleWeek = week;
+      edit.emplois_du_temps = null;
+      show("emplois_du_temps");
+    };
+    $("#f").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target,
+        m = $("#m");
+      const body = JSON.stringify({
+        semaine_debut: selectedScheduleWeek,
+        jour: Number(f.jour.value),
+        periode: f.periode.value,
+        matiere: f.matiere.value.trim(),
+        salle: f.salle.value.trim() || null,
+        details: f.details.value.trim() || null,
+      });
+      try {
+        await (ed
+          ? api("emplois_du_temps?id=eq." + ed.id, {
+              method: "PATCH",
+              body,
+            })
+          : api("emplois_du_temps", { method: "POST", body }));
+        edit.emplois_du_temps = null;
+        show("emplois_du_temps");
+      } catch (err) {
+        say(
+          m,
+          "Enregistrement impossible. Vérifie que le créneau est libre et réessaie.",
+          "e",
+        );
+      }
+    };
+    wire(b, "emplois_du_temps", "id");
   },
   async evenements(b) {
     const rows = await api(
