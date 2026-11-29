@@ -598,8 +598,17 @@ async function show(t) {
   try {
     await P[t](b);
   } catch (e) {
-    if (String(e.message) !== "401")
-      b.innerHTML = `<p class="msg e">Chargement impossible. Vérifie ta connexion et réessaie.</p>`;
+    if (String(e.message) !== "401") {
+      console.error(`Erreur de chargement de l’onglet ${t}:`, e);
+      if (
+        t === "liens_communautes" &&
+        /PGRST202|PGRST205/.test(String(e.message))
+      ) {
+        b.innerHTML = `<p class="msg e">Configuration Supabase manquante. Exécute le fichier community-access.sql dans l’éditeur SQL Supabase, puis réessaie.</p>`;
+      } else {
+        b.innerHTML = `<p class="msg e">Chargement impossible. Vérifie ta connexion et réessaie.</p>`;
+      }
+    }
   }
 }
 document

@@ -37,3 +37,5 @@ $$;
 
 revoke all on function public.lister_communautes(text) from public;
 grant execute on function public.lister_communautes(text) to anon, authenticated;
+
+notify pgrst, 'reload schema';
