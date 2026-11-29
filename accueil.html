@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0709" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="CyberSec L1" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <title>Filière cybersécurité</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link href="style/accueil.css" rel="stylesheet" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="#top"
+          ><svg class="sk" viewBox="0 0 200 240" aria-hidden="true">
+            <path
+              fill="#d8232a"
+              d="M100 0C45 0 0 42 0 100c0 36 16 60 40 76v38q0 12 12 12h96q12 0 12-12v-38c24-16 40-40 40-76C200 42 155 0 100 0Z"
+            />
+            <circle cx="62" cy="100" r="26" fill="#0b0709" />
+            <circle cx="138" cy="100" r="26" fill="#0b0709" />
+            <path fill="#0b0709" d="M100 128l-13 28h26z" />
+            <path
+              stroke="#0b0709"
+              stroke-width="6"
+              stroke-linecap="round"
+              d="M76 194v32M100 194v32M124 194v32"
+            /></svg
+          ><span id="logo">L1 Cybersécurité</span
+          ><span class="ub">UPAF</span></a
+        >
+        <nav aria-label="Navigation">
+          <a href="#formations">Formations</a><a href="#projets">Projets</a
+          ><a href="#evenements">Événements</a
+          ><a href="#espace">Espace étudiants</a
+          ><a href="#communautes">Communautés</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="wrap">
+          <div>
+            <h1>Apprendre à défendre le numérique, en attaquant d’abord</h1>
+            <p id="pitch">
+              Pentest, réseaux, supervision de sécurité : une filière pratique
+              où chaque cours se termine par un exercice sur machine.
+            </p>
+            <div class="btns">
+              <a class="btn" href="#formations">Voir les formations</a
+              ><a class="btn ghost" href="#espace">Espace étudiants</a>
+            </div>
+          </div>
+          <div class="term" aria-hidden="true">
+            <div class="top">labo@filiere:~$</div>
+            <div id="log"></div>
+            <span class="cur"></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap" id="annwrap" hidden>
+        <div class="ann" id="ann"></div>
+      </div>
+
+      <section id="formations">
+        <div class="wrap">
+          <h2>Formations</h2>
+          <p class="sub">
+            Un parcours en trois années, des bases réseau jusqu’aux opérations
+            de sécurité.
+          </p>
+          <div class="grid" id="gform"></div>
+        </div>
+      </section>
+
+      <section id="projets">
+        <div class="wrap">
+          <h2>Projets des étudiants</h2>
+          <p class="sub">Ce que les promotions ont construit et défendu.</p>
+          <div class="grid" id="gproj"></div>
+        </div>
+      </section>
+
+      <section id="evenements">
+        <div class="wrap">
+          <h2>Hackathons et CTF</h2>
+          <p class="sub">
+            Des compétitions pour s’entraîner en conditions réelles.
+          </p>
+          <div id="gev"></div>
+        </div>
+      </section>
+
+      <section id="espace">
+        <div class="wrap">
+          <h2>Espace étudiants</h2>
+          <p class="sub">
+            Entre ton code personnel pour accéder aux cours et aux ressources.
+          </p>
+          <div class="gate">
+            <label for="code" style="font-size: 14px; color: var(--mute)"
+              >Code d’accès</label
+            >
+            <input
+              id="code"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Ex. K7QX-92MD"
+            />
+            <button class="btn" id="go" type="button">Entrer</button>
+            <div class="msg" id="gmsg" role="status"></div>
+          </div>
+          <div id="res"></div>
+        </div>
+      </section>
+
+      <section id="communautes">
+        <div class="wrap">
+          <h2>Communautés et discussions</h2>
+          <p class="sub">
+            Rejoins nos groupes pour échanger avec les étudiants, partager les
+            ressources et rester informé.
+          </p>
+          <div class="communautes-grid">
+            <article class="communautes-card">
+              <span class="communautes-tag">Messagerie</span>
+              <h3>WhatsApp</h3>
+              <p>Le groupe principal de la promotion.</p>
+              <a
+                class="btn communautes-lien"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                >Rejoindre WhatsApp</a
+              >
+            </article>
+            <article class="communautes-card">
+              <span class="communautes-tag">Communauté</span>
+              <h3>Discord</h3>
+              <p>Échanges techniques, entraide et salons dédiés.</p>
+              <a
+                class="btn communautes-lien"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                >Rejoindre Discord</a
+              >
+            </article>
+            <article class="communautes-card">
+              <span class="communautes-tag">Actualités</span>
+              <h3>Telegram</h3>
+              <p>Informations, annonces et ressources importantes.</p>
+              <a
+                class="btn communautes-lien"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                >Rejoindre Telegram</a
+              >
+            </article>
+            <article class="communautes-card">
+              <span class="communautes-tag">Autres réseaux</span>
+              <h3>Autre groupe</h3>
+              <p>Ajoutez ici un autre canal de communication.</p>
+              <a
+                class="btn communautes-lien"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                >Accéder au groupe</a
+              >
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap" id="foot"></div>
+      <div class="wrap" id="inst" hidden style="margin-top: 12px"></div>
+    </footer>
+    <nav class="tabbar" aria-label="Navigation principale">
+      <a href="#formations" data-s="formations"
+        ><svg viewBox="0 0 24 24">
+          <path d="M2 9l10-5 10 5-10 5z" />
+          <path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5" /></svg
+        ><span>Formations</span></a
+      >
+      <a href="#projets" data-s="projets"
+        ><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" /></svg
+        ><span>Projets</span></a
+      >
+      <a href="#evenements" data-s="evenements"
+        ><svg viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M3 10h18M8 3v4M16 3v4" /></svg
+        ><span>Événements</span></a
+      >
+      <a href="#espace" data-s="espace"
+        ><svg viewBox="0 0 24 24">
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+        ><span>Espace</span></a
+      >
+      <a href="#communautes" data-s="communautes"
+        ><svg viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="M3 7l9 6 9-6" /></svg
+        ><span>Communautés</span></a
+      >
+    </nav>
+
+    <script src="script/accueil.js" defer></script>
+  </body>
+</html>

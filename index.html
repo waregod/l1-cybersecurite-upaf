@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0709" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="CyberSec L1" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <title>Bienvenue · L1 Cybersécurité UPAF</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link href="style/index.css" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="rain" aria-hidden="true"></canvas>
+    <div class="veil"></div>
+    <main>
+      <div class="box">
+        <svg class="shield" viewBox="0 0 200 240" aria-hidden="true">
+          <path
+            fill="#d8232a"
+            d="M100 0C45 0 0 42 0 100c0 36 16 60 40 76v38q0 12 12 12h96q12 0 12-12v-38c24-16 40-40 40-76C200 42 155 0 100 0Z"
+          />
+          <circle cx="62" cy="100" r="26" fill="#0b0709" />
+          <circle cx="138" cy="100" r="26" fill="#0b0709" />
+          <path fill="#0b0709" d="M100 128l-13 28h26z" />
+          <path
+            stroke="#0b0709"
+            stroke-width="6"
+            stroke-linecap="round"
+            d="M76 194v32M100 194v32M124 194v32"
+          />
+        </svg>
+        <div class="ub">UPAF</div>
+        <h1>Bienvenue sur le site des étudiants de L1 Cybersécurité UPAF</h1>
+        <p class="lead">
+          Cours, projets, événements et ressources : tout ce qu’il te faut pour
+          ta promotion, au même endroit.
+        </p>
+        <div class="boot" id="boot" aria-hidden="true"></div>
+        <br />
+        <a class="enter" id="enter" href="accueil.html">Entrer maintenant</a>
+        <p class="foot">Espace réservé à la promotion L1 Cybersécurité</p>
+      </div>
+    </main>
+    <script src="script/index.js" defer></script>
+  </body>
+</html>

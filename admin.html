@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Administration · L1 Cybersécurité</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link href="style/admin.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="login wrap" id="login">
+      <div class="card">
+        <h2>Connexion administrateur</h2>
+        <label class="l" for="em">E-mail</label
+        ><input id="em" type="email" autocomplete="username" />
+        <label class="l" for="pw">Mot de passe</label
+        ><input id="pw" type="password" autocomplete="current-password" />
+        <button class="btn" id="in" type="button" style="width: 100%">
+          Se connecter
+        </button>
+        <div class="msg" id="lm" role="status"></div>
+      </div>
+    </div>
+
+    <div id="app" hidden>
+      <header>
+        <div class="wrap bar">
+          <h1>Administration L1 Cybersécurité</h1>
+          <button class="btn ghost sm" id="out" type="button">
+            Se déconnecter
+          </button>
+        </div>
+      </header>
+      <div class="wrap">
+        <div class="tabs" id="tabs">
+          <button class="tab" data-t="annonces">Annonces</button>
+          <button class="tab" data-t="ressources">Cours et ressources</button>
+          <button class="tab" data-t="codes">Codes étudiants</button>
+          <button class="tab" data-t="messages">Messages</button>
+        </div>
+        <div id="box"></div>
+      </div>
+    </div>
+    <script src="script/admin.js" defer></script>
+  </body>
+</html>
