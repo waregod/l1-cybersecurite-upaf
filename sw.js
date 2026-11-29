@@ -1,5 +1,14 @@
-const V = "cybersec-v2";
-const SHELL = ["./", "index.html", "accueil.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const V = "cybersec-v3";
+const SHELL = [
+  "./",
+  "index.html",
+  "accueil.html",
+  "communaute.html",
+  "script/communaute.js",
+  "manifest.webmanifest",
+  "icon-192.png",
+  "icon-512.png",
+];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))));

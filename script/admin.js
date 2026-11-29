@@ -270,6 +270,52 @@ const P = {
     };
     wire(b, "student_codes", "code");
   },
+  async liens_communautes(b) {
+    const rows = await api("liens_communautes?select=*&order=id.asc");
+    const ed = edit.liens_communautes
+      ? rows.find((r) => r.id == edit.liens_communautes)
+      : null;
+    b.innerHTML =
+      `<div class="card"><form id="f"><input name="plateforme" placeholder="Nom du groupe (WhatsApp, Discord…)" required value="${esc(ed?.plateforme)}"><input name="description" placeholder="Description (facultatif)" value="${esc(ed?.description)}"><input name="lien" type="url" placeholder="Lien HTTPS d’invitation" required value="${esc(ed?.lien)}"><div class="btns"><button class="btn">${ed ? "Enregistrer" : "Ajouter le groupe"}</button>${ed ? '<button type="button" class="btn ghost" id="x">Annuler</button>' : ""}</div><div class="msg" id="m"></div></form></div>` +
+      list(
+        rows,
+        (r) => [r.plateforme, r.description || r.lien],
+        "id",
+        true,
+      );
+    $("#f").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target,
+        m = $("#m"),
+        lien = f.lien.value.trim();
+      let url;
+      try {
+        url = new URL(lien);
+      } catch (err) {
+        say(m, "Entre un lien HTTPS valide.", "e");
+        return;
+      }
+      if (url.protocol !== "https:") {
+        say(m, "Le lien doit utiliser HTTPS.", "e");
+        return;
+      }
+      const body = JSON.stringify({
+        plateforme: f.plateforme.value.trim(),
+        description: f.description.value.trim(),
+        lien,
+      });
+      try {
+        await (ed
+          ? api("liens_communautes?id=eq." + ed.id, { method: "PATCH", body })
+          : api("liens_communautes", { method: "POST", body }));
+        edit.liens_communautes = null;
+        show("liens_communautes");
+      } catch (err) {
+        say(m, "Enregistrement impossible.", "e");
+      }
+    };
+    wire(b, "liens_communautes", "id");
+  },
   async evenements(b) {
     const rows = await api(
       "evenements?select=*&order=date_evt.desc.nullsfirst",
