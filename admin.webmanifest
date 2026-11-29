@@ -1,0 +1,23 @@
+{
+  "id": "./admin.html",
+  "name": "Administration · L1 Cybersécurité",
+  "short_name": "Admin L1",
+  "description": "Administration du site L1 Cybersécurité UPAF",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0709",
+  "theme_color": "#0b0709",
+  "icons": [
+    {
+      "src": "admin-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "admin-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
