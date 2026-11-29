@@ -205,6 +205,7 @@ let selectedScheduleWeek = mondayOf(
     String(now.getDate()).padStart(2, "0"),
   ].join("-"),
 );
+let selectedScheduleClass = "A";
 
 const P = {
   async annonces(b) {
@@ -294,15 +295,27 @@ const P = {
   async codes(b) {
     const rows = await api("student_codes?select=*&order=nom.asc");
     b.innerHTML =
-      `<div class="card"><p class="sub" style="margin-top:0">${rows.length} code(s) actif(s). Colle les noms des étudiants, un par ligne : chacun reçoit un code unique.</p><form id="f"><textarea name="noms" rows="5" placeholder="Kouassi Aya&#10;Traoré Ibrahim"></textarea><div class="btns"><button class="btn">Générer les codes</button><button type="button" class="btn ghost" id="csv">Exporter en CSV</button></div><div class="msg" id="m"></div></form></div>` +
-      list(rows, (r) => [r.nom, r.code, "code"], "code", false, true);
+      `<div class="card"><p class="sub" style="margin-top:0">${rows.length} code(s) actif(s). Colle les noms des étudiants, un par ligne : chacun reçoit un code unique.</p><form id="f"><label class="l" for="new-code-class">Classe attribuée aux nouveaux codes</label><select id="new-code-class" name="classe" required><option value="" selected disabled>Choisir la classe</option><option value="A">Classe A</option><option value="B">Classe B</option></select><textarea name="noms" rows="5" placeholder="Kouassi Aya&#10;Traoré Ibrahim" required></textarea><div class="btns"><button class="btn">Générer les codes</button><button type="button" class="btn ghost" id="csv">Exporter en CSV</button></div><div class="msg" id="m"></div></form></div>` +
+      (rows.length
+        ? rows
+            .map(
+              (r) =>
+                `<div class="row"><div class="t">${esc(r.nom)}<span class="code">${esc(r.code)}</span><span data-class-label="${esc(r.code)}">Classe ${esc(r.classe || "non attribuée")}</span></div><div class="act"><button class="btn ghost sm" type="button" data-copy="${esc(r.code)}" aria-label="Copier le code de ${esc(r.nom)}">Copier</button><select data-student-class="${esc(r.code)}" aria-label="Classe de ${esc(r.nom)}" required><option value="" disabled${r.classe ? "" : " selected"}>Classe…</option><option value="A"${r.classe === "A" ? " selected" : ""}>Classe A</option><option value="B"${r.classe === "B" ? " selected" : ""}>Classe B</option></select><button class="btn ghost sm" type="button" data-save-class="${esc(r.code)}">Enregistrer</button><button class="btn ghost sm" type="button" data-d="${esc(r.code)}">Supprimer</button></div></div>`,
+            )
+            .join("")
+        : `<p class="sub">Aucun code étudiant pour le moment.</p>`);
     $("#f").onsubmit = async (e) => {
       e.preventDefault();
       const m = $("#m");
+      const classe = e.target.classe.value;
       const noms = e.target.noms.value
         .split("\n")
         .map((s) => s.trim())
         .filter(Boolean);
+      if (classe !== "A" && classe !== "B") {
+        say(m, "Choisis la classe des nouveaux codes.", "e");
+        return;
+      }
       if (!noms.length) {
         say(m, "Entre au moins un nom.", "e");
         return;
@@ -311,7 +324,9 @@ const P = {
         try {
           await api("student_codes", {
             method: "POST",
-            body: JSON.stringify(noms.map((nom) => ({ nom, code: gen() }))),
+            body: JSON.stringify(
+              noms.map((nom) => ({ nom, code: gen(), classe })),
+            ),
             headers: { Prefer: "return=minimal" },
           });
           show("codes");
@@ -323,14 +338,48 @@ const P = {
     };
     $("#csv").onclick = () => {
       const csv =
-        "\ufeffnom;code\n" +
-        rows.map((r) => `"${r.nom.replace(/"/g, '""')}";${r.code}`).join("\n");
+        "\ufeffnom;code;classe\n" +
+        rows
+          .map(
+            (r) =>
+              `"${r.nom.replace(/"/g, '""')}";${r.code};${r.classe || "Non attribuée"}`,
+          )
+          .join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
       a.download = "codes-etudiants.csv";
       a.click();
     };
     wire(b, "student_codes", "code");
+    b.querySelectorAll("[data-save-class]").forEach(
+      (button) =>
+        (button.onclick = async () => {
+          const code = button.dataset.saveClass;
+          const select = Array.from(
+            b.querySelectorAll("[data-student-class]"),
+          ).find((field) => field.dataset.studentClass === code);
+          if (!select || !["A", "B"].includes(select.value)) {
+            say($("#m"), "Choisis la classe à attribuer au code.", "e");
+            return;
+          }
+          button.disabled = true;
+          try {
+            await api("student_codes?code=eq." + encodeURIComponent(code), {
+              method: "PATCH",
+              body: JSON.stringify({ classe: select.value }),
+            });
+            const label = Array.from(
+              b.querySelectorAll("[data-class-label]"),
+            ).find((field) => field.dataset.classLabel === code);
+            if (label) label.textContent = "Classe " + select.value;
+            say($("#m"), "Code affecté à la classe " + select.value + ".", "g");
+          } catch (error) {
+            say($("#m"), "Modification de la classe impossible.", "e");
+          } finally {
+            button.disabled = false;
+          }
+        }),
+    );
   },
   async liens_communautes(b) {
     const rows = await api("liens_communautes?select=*&order=id.asc");
@@ -382,6 +431,8 @@ const P = {
     let rows = await api(
       "emplois_du_temps?select=*&semaine_debut=eq." +
         encodeURIComponent(selectedScheduleWeek) +
+        "&classe=eq." +
+        encodeURIComponent(selectedScheduleClass) +
         "&order=jour.asc",
     );
     rows = rows.sort(
@@ -410,7 +461,7 @@ const P = {
       )
       .join("");
     b.innerHTML =
-      `<div class="card"><form id="week-form"><label class="l" for="schedule-week">Semaine (choisis une date, elle sera ramenée au lundi)</label><input id="schedule-week" name="week" type="date" value="${esc(selectedScheduleWeek)}" required></form></div>` +
+      `<div class="card"><form id="week-form"><label class="l" for="schedule-class">Classe</label><select id="schedule-class" name="classe"><option value="A"${selectedScheduleClass === "A" ? " selected" : ""}>Classe A</option><option value="B"${selectedScheduleClass === "B" ? " selected" : ""}>Classe B</option></select><label class="l" for="schedule-week">Semaine (choisis une date, elle sera ramenée au lundi)</label><input id="schedule-week" name="week" type="date" value="${esc(selectedScheduleWeek)}" required></form></div>` +
       `<div class="card"><form id="f"><label class="l" for="schedule-day">Jour</label><select id="schedule-day" name="jour">${dayOptions}</select><label class="l" for="schedule-period">Créneau</label><select id="schedule-period" name="periode">${periodOptions}</select><input name="matiere" placeholder="Cours ou activité" required value="${esc(ed?.matiere)}"><input name="salle" placeholder="Salle (facultatif)" value="${esc(ed?.salle)}"><textarea name="details" rows="2" placeholder="Précisions (facultatif)">${esc(ed?.details)}</textarea><div class="btns"><button class="btn">${ed ? "Enregistrer" : "Ajouter au planning"}</button>${ed ? '<button type="button" class="btn ghost" id="x">Annuler</button>' : ""}</div><div class="msg" id="m"></div></form></div>` +
       list(
         rows,
@@ -425,6 +476,11 @@ const P = {
         "id",
         true,
       );
+    $("#schedule-class").onchange = (event) => {
+      selectedScheduleClass = event.target.value;
+      edit.emplois_du_temps = null;
+      show("emplois_du_temps");
+    };
     $("#schedule-week").onchange = (event) => {
       const week = mondayOf(event.target.value);
       if (!week) return;
@@ -438,6 +494,7 @@ const P = {
         m = $("#m");
       const body = JSON.stringify({
         semaine_debut: selectedScheduleWeek,
+        classe: selectedScheduleClass,
         jour: Number(f.jour.value),
         periode: f.periode.value,
         matiere: f.matiere.value.trim(),

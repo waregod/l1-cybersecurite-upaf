@@ -2,7 +2,8 @@
 
 create table student_codes (
   code text primary key,
-  nom  text not null
+  nom  text not null,
+  classe text check (classe in ('A', 'B'))
 );
 
 create table annonces (
@@ -40,12 +41,13 @@ create table liens_communautes (
 create table emplois_du_temps (
   id bigint generated always as identity primary key,
   semaine_debut date not null check (extract(isodow from semaine_debut) = 1),
+  classe text not null default 'A' check (classe in ('A', 'B')),
   jour smallint not null check (jour between 1 and 6),
   periode text not null check (periode in ('matin', 'apres_midi')),
   matiere text not null,
   salle text,
   details text,
-  unique (semaine_debut, jour, periode)
+  unique (classe, semaine_debut, jour, periode)
 );
 
 alter table student_codes enable row level security;
@@ -89,16 +91,18 @@ returns table (
   periode text,
   matiere text,
   salle text,
-  details text
+  details text,
+  classe text
 )
 language sql security definer stable set search_path = '' as $$
-  select e.jour, e.periode, e.matiere, e.salle, e.details
+  select e.jour, e.periode, e.matiere, e.salle, e.details, code_valide.classe
   from (
-    select 1 from public.student_codes s
+    select s.classe from public.student_codes s
     where s.code = upper(trim(p_code))
     limit 1
   ) code_valide
-  left join public.emplois_du_temps e on e.semaine_debut = p_semaine
+  left join public.emplois_du_temps e
+    on e.semaine_debut = p_semaine and e.classe = code_valide.classe
   order by e.jour,
     case e.periode when 'matin' then 1 when 'apres_midi' then 2 else 3 end
 $$;
@@ -111,5 +115,5 @@ revoke all on function lister_emploi_du_temps(text, date) from public;
 grant execute on function lister_emploi_du_temps(text, date) to anon, authenticated;
 
 -- Exemple : un code par étudiant, en MAJUSCULES, 8 caractères ou plus
-insert into student_codes (code, nom) values
-  ('K7QX-92MD', 'Étudiant exemple');
+insert into student_codes (code, nom, classe) values
+  ('K7QX-92MD', 'Étudiant exemple', 'A');

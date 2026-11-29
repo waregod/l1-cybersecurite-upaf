@@ -57,9 +57,10 @@ function makeSlot(time, entry) {
   return slot;
 }
 
-function renderSchedule(rows, weekStart, name) {
+function renderSchedule(rows, weekStart, name, classe) {
   const entries = rows.filter((row) => row.jour !== null);
-  $("#schedule-period").textContent = weekLabel(weekStart);
+  $("#schedule-period").textContent =
+    weekLabel(weekStart) + " · Classe " + classe;
   grid.replaceChildren();
 
   DAYS.forEach((day, index) => {
@@ -82,8 +83,8 @@ function renderSchedule(rows, weekStart, name) {
   form.hidden = true;
   message.className = "msg g";
   message.textContent = entries.length
-    ? "Bienvenue, " + name + ". Voici le planning de la semaine."
-    : "Bienvenue, " + name + ". Aucun cours n’est encore publié cette semaine.";
+    ? "Bienvenue, " + name + " · Classe " + classe + ". Voici le planning de la semaine."
+    : "Bienvenue, " + name + " · Classe " + classe + ". Aucun cours n’est encore publié cette semaine.";
 }
 
 async function showSchedule(code) {
@@ -117,7 +118,14 @@ async function showSchedule(code) {
       message.textContent = "Code invalide. Vérifie ton code et réessaie.";
       return;
     }
-    renderSchedule(rows, weekStart, name);
+    const classe = rows[0].classe;
+    if (classe !== "A" && classe !== "B") {
+      message.className = "msg e";
+      message.textContent =
+        "Ton code n’est pas encore affecté à une classe. Contacte l’administration.";
+      return;
+    }
+    renderSchedule(rows, weekStart, name, classe);
   } catch (error) {
     message.className = "msg e";
     message.textContent =
