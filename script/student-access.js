@@ -1,6 +1,6 @@
 (() => {
   const SUPABASE_URL = "https://fpzbkwvuktvtqxyuqtbt.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_39GIoxLEBIr3Xexv998Zg_IX8UWgsE";
+  const SUPABASE_KEY = "sb_publishable_1lscrZpnuk4By8uiayr0pA_ytTXETqn";
   const STORAGE_KEY = "studentAccessCode";
 
   async function rpc(name, payload) {

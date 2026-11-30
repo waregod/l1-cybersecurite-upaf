@@ -2,7 +2,7 @@ const CONFIG = {
   FILIERE: "L1 Cybersécurité",
   ECOLE: "UPAF",
   SUPABASE_URL: "https://fpzbkwvuktvtqxyuqtbt.supabase.co",
-  SUPABASE_KEY: "sb_publishable_39GIoxLEBIGr3Xexv998Zg_IX8UWgsE",
+  SUPABASE_KEY: "sb_publishable_1lscrZpnuk4By8uiayr0pA_ytTXETqn",
 };
 
 const FORMATIONS = [
